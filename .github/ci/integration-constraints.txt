@@ -1,14 +1,19 @@
-# Integration fixtures for Core 2.6.3. Match the bus, matcher and sample skills at the fork point.
-ovos-adapt-parser==1.6.7a1
-ovos-bus-client==2.11.18a1
-ovos-config==2.3.11a2
-ovos-padatious==2.2.5a1
-ovos-plugin-manager==2.12.4a1
-ovos-skill-count==0.3.5a2
-ovos-skill-fallback-unknown==0.3.1a2
-ovos-skill-hello-world==0.5.2a1
-ovos-skill-parrot==0.8.2a1
-ovos-spec-tools==1.13.0a1
-ovos-utils==0.15.2a1
-ovos-workshop==9.8.5a9
-ovoscope==1.8.4a1
+# Test-only Core 2.6 fixtures. Named sessions must follow SESSION-1.
+# test_intent_alias_backcompat exercises Workshop's dual dispatch (9.3.2a1)
+# with bus modernization off. Later releases delegate the alias to the bus.
+# Keep the sample that still offers both Adapt and Padatious.
+ovos-adapt-parser==1.6.3a1
+ovos-bus-client==2.8.4a2
+ovos-config==2.3.11a1
+ovos-m2v-pipeline==0.5.7a1
+ovos-padatious==2.0.7a1
+ovos-plugin-manager==2.11.1a3
+ovos-skill-count==0.0.7a3
+ovos-skill-fallback-unknown==0.1.13a2
+ovos-skill-hello-world==0.2.8a1
+ovos-skill-parrot==0.1.33a1
+ovos-spec-tools==1.8.0a1
+ovos-utils==0.13.13a1
+ovos-workshop==9.3.2a1
+ovoscope==1.6.12a1
+padacioso==2.2.6a1

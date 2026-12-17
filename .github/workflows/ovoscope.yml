@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y swig libssl-dev portaudio19-dev libpulse-dev
-      - run: python -m pip install --pre '.[test,plugins]' pytest-timeout pytest-json-report
+      - run: python -m pip install --pre -c .github/ci/integration-constraints.txt '.[test,plugins]' pytest-timeout pytest-json-report
       - name: Check that Adapt and Padatious are installed
         run: |
           python - <<'PYTHON'

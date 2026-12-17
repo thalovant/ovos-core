@@ -1,0 +1,14 @@
+# Integration fixtures for Core 2.6.3. Match the bus, matcher and sample skills at the fork point.
+ovos-adapt-parser==1.6.7a1
+ovos-bus-client==2.11.18a1
+ovos-config==2.3.11a2
+ovos-padatious==2.2.5a1
+ovos-plugin-manager==2.12.4a1
+ovos-skill-count==0.3.5a2
+ovos-skill-fallback-unknown==0.3.1a2
+ovos-skill-hello-world==0.5.2a1
+ovos-skill-parrot==0.8.2a1
+ovos-spec-tools==1.13.0a1
+ovos-utils==0.15.2a1
+ovos-workshop==9.8.5a9
+ovoscope==1.8.4a1

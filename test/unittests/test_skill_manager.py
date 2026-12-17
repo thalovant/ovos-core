@@ -444,7 +444,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that deferred loading is disabled by default (use_deferred_loading: false)."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = False  # Explicitly set to False
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
             self.assertFalse(skill_manager._use_deferred_loading)
 
@@ -452,7 +452,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that deferred loading can be enabled via config."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = True
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
             self.assertTrue(skill_manager._use_deferred_loading)
 
@@ -460,7 +460,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that connectivity event handlers are NOT registered when deferred loading is disabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = False  # Explicitly set to False
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             SkillManager(self.message_bus_mock)
 
             # When deferred loading is disabled, connectivity handlers should not be registered
@@ -484,7 +484,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that connectivity event handlers ARE registered when deferred loading is enabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = True
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             SkillManager(self.message_bus_mock)
 
         # When deferred loading is enabled, connectivity handlers should be registered
@@ -511,7 +511,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that load_plugin_skills does not gate when deferred loading is disabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = False  # Explicitly set to False
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
 
             # Mock a skill plugin
@@ -541,7 +541,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that load_plugin_skills DOES gate on network/internet when enabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = True
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
 
             # Mock a skill plugin with network requirement
@@ -569,7 +569,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that run() calls _load_new_skills directly when deferred loading is disabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = False  # Explicitly set to False
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
 
             # Mock dependencies
@@ -594,7 +594,7 @@ class TestDeferredLoadingConfigFlag(TestCase):
         """Test that run() uses deferred loading flow when flag is enabled."""
         config = mock_config()
         config['skills']['use_deferred_loading'] = True
-        with patch.dict(Configuration._Configuration__patch, config):
+        with patch(self.mock_package + "Configuration", return_value=config):
             skill_manager = SkillManager(self.message_bus_mock)
 
             # Mock dependencies

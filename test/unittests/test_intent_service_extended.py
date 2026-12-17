@@ -166,9 +166,8 @@ class TestDisambiguateLang(unittest.TestCase):
         self.assertEqual(result, "en-US")
 
     def test_macrolanguage_member_resolves_to_its_macrolanguage(self):
-        """A tag at the language-distance threshold resolves (arz -> ar)."""
-        for tag in ("arz", "wuu"):
-            macro = "ar" if tag == "arz" else "zh"
+        """Preserve a member tag when the matcher accepts its macrolanguage."""
+        for tag, macro in (("arz", "ar"), ("cmn", "zh")):
             with self.subTest(tag=tag):
                 msg = Message("test", data={}, context={"stt_lang": tag})
                 with patch("ovos_core.intent_services.service.get_message_lang",
@@ -177,6 +176,17 @@ class TestDisambiguateLang(unittest.TestCase):
                            return_value=["en-US", macro]):
                     result = IntentService.disambiguate_lang(msg)
                 self.assertEqual(result, tag)
+
+    def test_wu_requires_a_compatible_language(self):
+        # Newer spec-tools treats Wu as distant from generic Chinese.
+        # Check both the explicit Wu case and the provider's fallback policy.
+        from ovos_spec_tools import closest_lang
+        for supported in (["en-US", "wuu"], ["en-US", "zh"]):
+            msg = Message("test", data={}, context={"stt_lang": "wuu", "valid_langs": supported})
+            with patch("ovos_core.intent_services.service.get_message_lang", return_value="en-US"):
+                result = IntentService.disambiguate_lang(msg)
+            expected = "wuu" if "wuu" in supported or closest_lang("wuu", supported) else "en-US"
+            self.assertEqual(result, expected)
 
     def test_regional_variant_resolves(self):
         """Regional variants stay inside the threshold."""

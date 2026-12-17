@@ -7,19 +7,48 @@ on:
     branches: [dev]
   workflow_dispatch:
 
+# This fork cannot grant write access to upstream reusable jobs. Keep the
+# reports as run artifacts without publishing pages or posting PR comments.
+permissions:
+  contents: read
+
 jobs:
   ovoscope:
-    uses: OpenVoiceOS/gh-automations/.github/workflows/ovoscope.yml@dev
-    secrets: inherit
-    with:
-      runner: "ubuntu-latest"
-      python_version: "3.11"
-      system_deps: "python3-dev swig libssl-dev portaudio19-dev libpulse-dev"
-      install_extras: "test"
-      test_path: "test/end2end/"
-      require_adapt: true
-      require_padatious: true
-      bus_coverage: true
-      bus_coverage_include: ""
-      bus_coverage_exclude: "^Thread-|^intents$|^skills$|^__core__$"
-      pr_comment: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y swig libssl-dev portaudio19-dev libpulse-dev
+      - run: python -m pip install --pre '.[test,plugins]' pytest-timeout pytest-json-report
+      - name: Check that Adapt and Padatious are installed
+        run: |
+          python - <<'PYTHON'
+          from importlib.metadata import entry_points
+          required = {'ovos-adapt-pipeline-plugin', 'ovos-padatious-pipeline-plugin'}
+          missing = required - {ep.name for ep in entry_points(group='opm.pipeline')}
+          if missing:
+              raise SystemExit(f'Missing intent pipelines: {sorted(missing)}')
+          PYTHON
+      - name: Run end-to-end tests with bus coverage
+        run: |
+          python -m pytest test/end2end/ --timeout=300 --timeout-method=thread \
+            --json-report --json-report-file=ovoscope-results.json \
+            --ovoscope-bus-cov --ovoscope-bus-cov-verbose \
+            --ovoscope-bus-cov-file=ovoscope-bus-coverage.json \
+            --ovoscope-bus-cov-exclude='^Thread-|^intents$|^skills$|^__core__$'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ovoscope-report
+          if-no-files-found: error
+          path: |
+            ovoscope-results.json
+            ovoscope-bus-coverage.json

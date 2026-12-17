@@ -9,7 +9,8 @@ on:
 jobs:
 
   publish_alpha:
-    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    # A CI repair on a fork must never publish an upstream package.
+    if: github.repository == 'OpenVoiceOS/ovos-core' && (github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch')
     uses: OpenVoiceOS/gh-automations/.github/workflows/publish-alpha.yml@dev
     secrets: inherit
     with:
